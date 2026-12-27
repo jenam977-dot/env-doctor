@@ -29,18 +29,21 @@ env-doctor . --write-example # append missing keys to .env.example (placeholders
 env-doctor . --watch         # re-run when env/workflow files change
 ```
 
-Example output:
+Example output (`env-doctor examples/demo-app`):
 
-```
-Env Doctor — drift score 62/100 (serious drift)
-critical 0  high 2  medium 1  low 1
+```text
+Env Doctor — drift score 79/100 (minor drift)
+critical 0  high 2  medium 0  low 1
 
-[HIGH    ] ED010 AWS_REGION  .env
-           AWS_REGION is in .env.example but missing from .env
-           fix: add AWS_REGION= to .env
-[HIGH    ] ED018 DEPLOY_TOKEN  app.py:4
-           code reads DEPLOY_TOKEN (1 site(s)) but it is in neither .env nor .env.example
-           fix: add DEPLOY_TOKEN= to .env.example and set it in .env / CI secrets
+[HIGH    ] ED012 .env  examples/demo-app/.env
+           .env.example exists but .env does not — copy it and fill in real values
+           fix: cp .env.example .env
+[HIGH    ] ED018 AWS_REGION  examples/demo-app/app.py:4
+           code reads AWS_REGION (1 site(s)) but it is in neither .env nor .env.example — fresh clones and CI will break
+           fix: add AWS_REGION= to .env.example and set it in .env / CI secrets
+[LOW     ] ED020 DEBUG  examples/demo-app/.env.example:3
+           DEBUG is documented but no code reads it — stale config or read dynamically
+           fix: remove it, or keep if a framework reads it implicitly
 ```
 
 ## What it finds
@@ -72,3 +75,17 @@ Exit codes: `0` clean (or below `--fail-on`), `1` findings at/above threshold, `
 Zero dependencies, Python 3.10+, MIT.
 
 Made by [Manas Jena](https://github.com/jenam977-dot). Feedback and issues welcome.
+
+## Contributing
+
+Issues and pull requests are welcome. Please include a minimal reproduction
+(input file or scenario) for bugs, and a failing test for behaviour changes.
+
+```bash
+pip install -e . pytest
+python -m pytest -q
+```
+
+Keep changes small and deterministic: no network calls in tests, no new
+runtime dependencies without discussion, and never print secret values in
+reports or test output.
