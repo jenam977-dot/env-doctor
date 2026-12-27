@@ -13,6 +13,17 @@ Env Doctor compares the four places your config lives and shows exactly where th
 
 ## Install
 
+As a GitHub Action:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: jenam977-dot/env-doctor@v0.2.0
+  with:
+    fail-on: high
+```
+
+Or directly:
+
 ```bash
 pip install env-file-doctor
 ```

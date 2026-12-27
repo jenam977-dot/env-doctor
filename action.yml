@@ -1,0 +1,56 @@
+name: Env Doctor
+description: Find .env drift across .env, .env.example, GitHub workflows and code — without printing values.
+author: Manas Jena
+branding:
+  icon: settings
+  color: green
+inputs:
+  path:
+    description: Project root to scan
+    required: false
+    default: "."
+  env:
+    description: Env file name (relative to path)
+    required: false
+    default: ".env"
+  example:
+    description: Example env file name (relative to path)
+    required: false
+    default: ".env.example"
+  fail-on:
+    description: "Fail the job if any finding is at least this severe: low, medium, high or critical"
+    required: false
+    default: "high"
+  format:
+    description: "Report format: table, json, markdown or html"
+    required: false
+    default: "table"
+  version:
+    description: env-file-doctor version to install from PyPI (empty = latest)
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install Env Doctor
+      shell: bash
+      env:
+        ED_VERSION: ${{ inputs.version }}
+      run: |
+        if [ -n "$ED_VERSION" ]; then
+          pip install "env-file-doctor==$ED_VERSION"
+        else
+          pip install env-file-doctor
+        fi
+    - name: Scan env drift
+      shell: bash
+      env:
+        ED_PATH: ${{ inputs.path }}
+        ED_ENV: ${{ inputs.env }}
+        ED_EXAMPLE: ${{ inputs.example }}
+        ED_FAIL_ON: ${{ inputs.fail-on }}
+        ED_FORMAT: ${{ inputs.format }}
+      run: env-doctor "$ED_PATH" --env "$ED_ENV" --example "$ED_EXAMPLE" --fail-on "$ED_FAIL_ON" --format "$ED_FORMAT"
